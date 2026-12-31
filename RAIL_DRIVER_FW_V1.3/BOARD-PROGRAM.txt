@@ -1,6 +1,14 @@
 //================================================
-// VERSION DU 21 AOUT 2025
+// VERSION DU 31 DECEMBRE 2026
 //================================================
+
+// AVANT UN UPDATE DES CARTES, EFFECTUER UN RESET MANUEL
+// RESET 31
+// RESET 0
+// RESET 1
+// RESET 2
+// RESET 3
+
 // Gestion des numeros de piste
 // Entre 0 et 3, numéro de piste unique
 // Entre 17 et 31 :
@@ -61,7 +69,7 @@
 // LPO 2		Led bouton blanc
 // LPO 3		Led mode manuel
 // LPO 4		décrochage gare crémaillère haut
-// LPO 5		voie CROSS sur voie F (0) / voie CROSS non connecté
+// LPO 5		voie CROSS sur voie F (0) / voie CROSS sur voie I (1)
 
 // GPIO input 0		Bouton aiguillage D3 / H3 et C2/ G2 rouge
 // GPIO input 1		Bouton blanc démarrer
@@ -86,7 +94,7 @@
 // LPO 2		Led bouton jaune
 // LPO 3		Led mode manuel
 // LPO 4		aiguillage I0 / J1 , K2
-// LPO 5		non connecté (relié à un relai)
+// LPO 5		train à crémaillère en retournement sur voie en zone cachée
 
 // GPIO input 0		aiguillage E0 / (E0) H1 et E0 / G2
 // GPIO input 1		Bouton Jaune
@@ -138,7 +146,7 @@
 // LPO 1		aiguillage CROSS rouge
 // LPO 2		aiguillage B1 / CROSS (noir cmd manuel double appui)
 // LPO 3		aiguillage B1 / CROSS (rouge cmd manuel double appui)
-// LPO 4		non connecté (relié à un relai)
+// LPO 4		Train à crémaillère en retournement en gare du haut
 // LPO 5		aiguillage D3 / H3 et C2 / G2
 
 // GPIO input 0		aiguillage I0 / J1 , K2
@@ -184,7 +192,7 @@
 // Au démarrage des cartes, toutes les commandes AUTOFF sont désactivées, il faut donc spécifier au moins une fois un passage en mode AUTOMATIC
 
 //============================================================
-// ARRET COMPLET DES AUTOMATISMES
+// ARRET COMPLET DES AUTOMATISMES, LE RESET EST A FAIRE MANUELLEMENT
 //============================================================
 
 STOPALL
@@ -313,58 +321,51 @@ PROG 31 AUT A2 AUTOFF BOARD 31 GPIO 1 1 ACT TIMER 1 1
 
 // DESCRIPTION DE LA SEQUENCE
 // --------------------------
-// Sur appui bouton démarrer, le train va effectuer des tours pendant 10 unités de temps TIMER (environ 1mn20),
-// puis s'arrêter en gare sur la même période avant de recommencer
+// Sur appui bouton démarrer, le train va tourner pendant 2 unité de temps TIMER et s'arrêter en gare sur la même période avant de recommencer
 
 // Allume la led du bouton démarrer (clignotement)
 PROG 31 AUT A3 AUTOFF BOARD 31  GPIO 1 1  ACT LPO 2 2
 
-// Active le démarrage du train voie A0, B1, C2 et D3 sur appui bouton démarrer
-PROG 31 AUT A4 AUTOFF BOARD 31 GPIO 1 1 ACT AUTON D4
-
-// Relance du train après passage du train à crémaillère
-PROG 31 AUT A5 AUTOFF BOARD 31 GPIO 3 1 ACT AUTOFF D5
-PROG 31 AUT A6 AUTOFF BOARD 31 GPIO 1 1 ACT AUTON D5
+// Démarrage du train voie A0, B1, C2 et D3 par déclenchement TIMER
+PROG 31 AUT A4 AUTOFF BOARD 31 TIMER 1 ACT TRACK 31 SPEED 12 FORW INERTIA 30
 
 // Passage du feu au vert
-PROG 31 AUT A7 AUTOFF BOARD 31 TIMER 1 ACT LPO 1 0
-PROG 31 AUT A8 AUTOFF BOARD 31 TIMER 1 ACT LPO 0 1
+PROG 31 AUT A5 AUTOFF BOARD 31 TIMER 1 ACT LPO 1 0
+PROG 31 AUT A6 AUTOFF BOARD 31 TIMER 1 ACT LPO 0 1
 
-// Arme TIMER 2 pour faire tourner le train pendant 10 unités
-PROG 31 AUT A9 AUTOFF BOARD 31 TIMER 1 ACT TIMER 2 10
+// Arme TIMER 2 pour faire tourner le train pendant 2 unité de temps TIMER
+PROG 31 AUT A7 AUTOFF BOARD 31 TIMER 1 ACT TIMER 2 2
 
 // Désactive l'arret en gare sur détection de train voie A0
-PROG 31 AUT AA AUTOFF BOARD 31 TIMER 1 ACT AUTOFF D1
+PROG 31 AUT A8 AUTOFF BOARD 31 TIMER 1 ACT AUTOFF D1
 
 //Désactive Le passage du feu au rouge sur détection de train voie A0
-PROG 31 AUT AB AUTOFF BOARD 31 TIMER 1 ACT AUTOFF D2
-PROG 31 AUT AC AUTOFF BOARD 31 TIMER 1 ACT AUTOFF D3
+PROG 31 AUT A9 AUTOFF BOARD 31 TIMER 1 ACT AUTOFF D2
+PROG 31 AUT AA AUTOFF BOARD 31 TIMER 1 ACT AUTOFF D3
 
 // Réactive l'arret en gare sur déclenchement du TIMER 2
-PROG 31 AUT AD AUTOFF BOARD 31 TIMER 2 ACT AUTON D1
+PROG 31 AUT AB AUTOFF BOARD 31 TIMER 2 ACT AUTON D1
 
 // Réactive le passage du feu au rouge sur détection de train voie A0
-PROG 31 AUT AE AUTOFF BOARD 31 TIMER 2 ACT AUTON D2 
-PROG 31 AUT AF AUTOFF BOARD 31 TIMER 2 ACT AUTON D3
+PROG 31 AUT AC AUTOFF BOARD 31 TIMER 2 ACT AUTON D2 
+PROG 31 AUT AD AUTOFF BOARD 31 TIMER 2 ACT AUTON D3
 
-// Réarme le TIMER 1 pour une attente en gare de 10 unités
-PROG 31 AUT AG AUTOFF BOARD 31 TIMER 2 ACT TIMER 1 10
 
 // Commande pouvant être désactivée
 // --------------------------------
 
 // Arret en gare sur détection voie A0, les voies A0, B1, C2 et D3 sont progressivement arrêtées
-PROG 31 AUT D1 AUTOFF BOARD 31 TRACK 0 STA ONTRACK ACT TRACK 31 SPEED 0 FORW INERTIA 48
+PROG 31 AUT D1 AUTOFF BOARD 31 TRACK 0 STA ONTRACK ACT TRACK 31 SPEED 0 FORW INERTIA 20
 
 // Passage du feu au rouge sur détection de train voie A0
 PROG 31 AUT D2 AUTOFF BOARD 31 TRACK 0 STA ONTRACK ACT LPO 1 1
 PROG 31 AUT D3 AUTOFF BOARD 31 TRACK 0 STA ONTRACK ACT LPO 0 0
 
-// Démarre le train voie A0, B1, C2 et D3 sur déclenchement TIMER 1 selon valeurs de consigne du TCO, cette commande peut être désactivée pour le retournement du train à crémaillère
-PROG 31 AUT D4 AUTOFF BOARD 31 TIMER 1 ACT TRACK 31 SPEED 9 FORW INERTIA 30
+// Si le train est détecté sur la voie C2 car il a reçu trop tard la commande d'arrêt, il faut le remettre en route pour un tour
+PROG 31 AUT D4 AUTOFF BOARD 31 TRACK 2 STA ONTRACK ACT TRACK 31 SPEED 12 FORW INERTIA 30
 
-// On relance le train si le démarrage a été activé quand le train à crémaillère arrive en haut
-PROG 31 AUT D5 AUTOFF BOARD 1 TRACK 2 STA ONTRACK ACT TIMER 1 1
+// Réarme le TIMER 1 pour une attente en gare de 2 unités ou plus si le train à crémaillère bloque ce lancement
+PROG 31 AUT D5 AUTOFF BOARD 31 TRACK 0 STA ONTRACK ACT TIMER 1 2
 
 /////////////////////////////////////////////////////////////////////
 // CARTE 0 pour les 4 voies internes E0,F1,G2,H3
@@ -391,7 +392,7 @@ PROG 0 AUT A3 AUTOFF BOARD 0 GPIO 1 1 ACT LPO 2 2
 // Sur appui bouton démarrer, le train va effectuer des tours jusqu'à ce que le train à crémaillère quitte la gare du haut, afin de permettre à ce dernier de faire un retournement de la locomotive sur les voies internes. Le redémarrage du train s'effectuera par déclenchement du Timer 1, activé quand le wagon du train à crémaillère déclenche le capteur optique pour retour vers la gare centrale. 
 
 // Démarre le train voie E0, F1, G2 et H3
-PROG 0 AUT A5 AUTOFF BOARD 0 TIMER 1 ACT TRACK 31 SPEED 11 FORW INERTIA 56
+PROG 0 AUT A5 AUTOFF BOARD 0 TIMER 1 ACT TRACK 31 SPEED 12 FORW INERTIA 30
 
 // Passage du feu au vert
 PROG 0 AUT A6 AUTOFF BOARD 0 TIMER 1 ACT LPO 1 0
@@ -456,30 +457,29 @@ PROG 0 AUT BA AUTOFF BOARD 1 TIMER 2 ACT AUTON D9
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Gestion normale de la carte pour arret du train en gare principale
 // Arret en gare, les voies E0, F1, G2 et H3 sont progressivement arrêtées sur détection de train voie F1
-PROG 0 AUT D1 AUTOFF BOARD 0 TRACK 1 STA ONTRACK ACT TRACK 31 SPEED 0 FORW INERTIA 60
+PROG 0 AUT D1 AUTOFF BOARD 0 TRACK 1 STA ONTRACK ACT TRACK 31 SPEED 0 FORW INERTIA 40
 
 // Passage du feu au rouge sur détection de train voie F1
 PROG 0 AUT D2 AUTOFF BOARD 0 TRACK 1 STA ONTRACK ACT LPO 1 1
 PROG 0 AUT D3 AUTOFF BOARD 0 TRACK 1 STA ONTRACK ACT LPO 0 0
 
 // Si le train est détecté sur la voie H3 car il a reçu trop tard la commande d'arrêt, il faut le remettre en route pour un tour
-PROG 0 AUT D4 AUTOFF BOARD 0 TRACK 3 STA ONTRACK ACT TRACK 31 SPEED 11 FORW INERTIA 56
+PROG 0 AUT D4 AUTOFF BOARD 0 TRACK 3 STA ONTRACK ACT TRACK 31 SPEED 12 FORW INERTIA 30
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Gestion de la carte pour le train à crémaillère
 
 // Démarrage train à crémaillère vers décrochage partie cachée
-PROG 0 AUT D5 AUTOFF BOARD 1 TIMER 2 ACT TRACK 30 SPEED 7  BACK INERTIA 15
+PROG 0 AUT D5 AUTOFF BOARD 1 TIMER 2 ACT TRACK 30 SPEED 6  BACK INERTIA 15
 
-// Pas de passage de train sur la voie externe quand on retourne la locomotive, donc on bloque le train en gare
-PROG 31 AUT AH AUTOFF BOARD 1 TIMER 2 ACT AUTON D1
-PROG 31 AUT AI AUTOFF BOARD 1 TIMER 2 ACT AUTON D2
-PROG 31 AUT AJ AUTOFF BOARD 1 TIMER 2 ACT AUTON D3
-PROG 31 AUT AK AUTOFF BOARD 1 TIMER 2 ACT AUTOFF D4
+// Pas de passage de train sur la voie externe quand on retourne la locomotive, donc on bloque le train en gare également lors du retour du train à crémaillère, par détection sur la voie de retour K2 (modification du 22/12/2026)
 
-// ON désactive le blocage du train en gare quand le train à crémaillère arrive en haut
-PROG 31 AUT AL AUTOFF BOARD 1 TRACK 2 STA ONTRACK ACT AUTON D4
+PROG 31 AUT AE AUTOFF BOARD 1 TIMER 6 ACT AUTOFF D5
+
+// ON désactive le blocage du train de la voie externe en gare avec le même timer que pour le train de la voie interne et on relance le train 
+PROG 31 AUT AF AUTOFF BOARD 0 TIMER 1 ACT AUTON D5
+PROG 31 AUT AG AUTOFF BOARD 0 TIMER 1 ACT TIMER 1 1
 
 // Activation de la fonction de réinitialisation du capteur optique lorsque la locomotive arrive sur la piste H3
 PROG 2 AUT E0 AUTON BOARD 1 TIMER 2 ACT AUTON E1
@@ -537,9 +537,6 @@ PROG 1 AUT A3 AUTOFF BOARD 1 GPIO 1 1 ACT LPO 2 2
 // Arme TIMER 3 pour déclenchement mode normal automatique
 PROG 1 AUT A4 AUTOFF BOARD 1 GPIO 1 1 ACT TIMER 3 1
 
-// Désactive l'armement du TIMER 2
-// PROG 1 AUT A4 AUTOFF BOARD 1 GPIO 1 1 ACT AUTOFF D4
-
 // Positionne correctement les aiguillages du haut
 PROG 1 AUT A5 AUTOFF BOARD 1 TIMER 3 ACT LPO 4 0
 
@@ -560,6 +557,10 @@ PROG 1 AUT AB AUTOFF BOARD 1 TIMER 3 ACT AUTOFF D5
 // Désactive Détection arrivée en gare du haut et activation TIMER
 PROG 1 AUT AC AUTOFF BOARD 1 TIMER 1 ACT AUTOFF D2
 PROG 1 AUT AD AUTOFF BOARD 1 TIMER 1 ACT AUTOFF D3
+
+// Désactive gestion de la led retournement train à crémaillère en zone cachées
+PROG 1 AUT AW AUTOFF BOARD 0 TIMER 1 ACT AUTOFF D6
+PROG 1 AUT AX AUTOFF BOARD 0 TIMER 1 ACT AUTOFF D7
 
 // Démarrage pour décrochage wagon 
 PROG 1 AUT AE AUTOFF BOARD 1 TIMER 1 ACT TRACK 31 SPEED 4 FORW INERTIA 40
@@ -605,6 +606,16 @@ PROG 1 AUT AR AUTOFF BOARD 1 TIMER 2 ACT AUTOFF D1
 // Arme TIMER 3 pour remise en mode normal de la voie
 PROG 1 AUT AS AUTOFF BOARD 1 TIMER 2 ACT TIMER 3 2
 
+// Active gestion de la led de présence train à crémaillère en zone cachée
+PROG 1 AUT AT AUTOFF BOARD 1 TIMER 2 ACT AUTON D6
+PROG 1 AUT AU AUTOFF BOARD 1 TIMER 2 ACT AUTON D7
+
+// allume LED retournement du train en gare du haut
+PROG 3 AUT A0 AUTOFF BOARD 1 TIMER 1 ACT LPO 4 1
+
+// eteint LED retournement du train en gare du haut
+PROG 3 AUT A1 AUTOFF BOARD 1 TIMER 6 ACT LPO 4 0
+
 
 ////////////////////////////////////////////////////////////////////////
 
@@ -626,6 +637,14 @@ PROG 1 AUT D4 AUTOFF BOARD 1 TRACK 0 STA ONTRACK ACT TIMER 2 5
 // Désactive l'armement du TIMER 2
 PROG 1 AUT D5 AUTOFF BOARD 1 TRACK 0 STA ONTRACK ACT AUTOFF D4
 
+// On allume la led de présence train à crémaillère en zone cachée
+PROG 1 AUT D6 AUTOFF BOARD 0 TRACK 3 STA ONTRACK ACT LPO 5 1
+
+// On eteint la led de présence train à crémaillère en zone cachée
+PROG 1 AUT D7 AUTOFF BOARD 2 GPIO 0 5 ACT LPO 5 0
+
+// On désactive l'allumge de la led de présence train à crémaillère en zone cachée
+PROG 1 AUT D8 AUTOFF BOARD 2 GPIO 0 5 ACT AUTOFF D7
 
 ///////////////////////////////////////////////////////////////////////
 // CARTE 2 pour la voie 0 du tramway et les 2 voies temporaire Faller AMS
@@ -771,8 +790,11 @@ PROG 3 AUT T6 AUTON BOARD 0 GPIO 1 1 ACT LPO 5 0
 // Commande automatique CROSS
 PROG 3 AUT T7 AUTON BOARD 0 TIMER 1 ACT LPO 1 1
 PROG 3 AUT T8 AUTON BOARD 0 TIMER 1 ACT LPO 0 0
+PROG 0 AUT T7 AUTON BOARD 0 TIMER 1 ACT LPO 5 0
 PROG 3 AUT T9 AUTON BOARD 1 TIMER 2 ACT LPO 1 0
 PROG 3 AUT TA AUTON BOARD 1 TIMER 2 ACT LPO 0 1
+PROG 0 AUT T8 AUTON BOARD 0 TIMER 2 ACT LPO 5 1
+
 
 //============================================================
 // GESTION DES COMMANDES DU TCO EN MODE MANUEL 
@@ -809,6 +831,10 @@ PROG 3 AUT TB AUTON BOARD 31 GPIO 0 1 ACT LPO 1 1
 PROG 3 AUT TC AUTON BOARD 31 GPIO 2 1 ACT LPO 0 1
 PROG 3 AUT TD AUTON BOARD 31 GPIO 2 1 ACT LPO 1 0
 PROG 3 AUT TE AUTON BOARD 31 GPIO 0 1 ACT LPO 0 0
+PROG 0 AUT T9 AUTON BOARD 31 GPIO 0 1 ACT LPO 5 0
+PROG 0 AUT TA AUTON BOARD 31 GPIO 2 1 ACT LPO 5 1
+
+
 
 // Commande manuel D3 / H3 et C2 / G2
 PROG 3 AUT TF AUTON BOARD 0 GPIO 0 1 ACT LPO 5 1
