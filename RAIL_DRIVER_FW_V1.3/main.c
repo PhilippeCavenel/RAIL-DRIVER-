@@ -1299,10 +1299,13 @@ char parser(char* inputString) {
 		if (getToken(&inputString[stringPointer], token, &stringPointer)) {
 			gl_request[REQ_PROGRAM_REQUEST_DEL_AUTOMATION] = TRUE;
 
-			// get Automation number
-			if (!getValue((char *)&inputString[stringPointer],(char *) &gl_request[REQ_PROGRAM_REQUEST_AUTOMATION_NUMBER],(char *) &stringPointer)) return(FALSE);
+			// GET AUTOMATION IDENT
+            if (getIdent((char *)inputString,(char *)&stringPointer,(char *)&gl_request[REQ_PROGRAM_REQUEST_IDENT])==(char)FALSE) {
+				return(FALSE);
+			}
+
 			clearError();
-			return(TRUE);
+			return(TRUE);	
 		}
 	}
 
@@ -1887,6 +1890,7 @@ char manageRequest (char sendPrompt) {
 
 	 char automationCounter;	 
 	 char automationDataCounter;
+	 char automationFound;
 
 	 char eventBoardTrackNumber;
 	 char eventTrackNumber;
@@ -2181,7 +2185,24 @@ char manageRequest (char sendPrompt) {
 					}
 				}		
 				if ((char)gl_request[REQ_PROGRAM_REQUEST_DEL_AUTOMATION] == (char) TRUE) {
-					 if(gl_request[REQ_PROGRAM_REQUEST_AUTOMATION_NUMBER]<gl_nexAvailableAutomation) {
+
+					// Look for Automation number
+					automationFound=FALSE;
+					for(automationCounter=0;automationCounter<gl_nexAvailableAutomation;automationCounter++) {
+						length=strlen(&(gl_automation[automationCounter][NEW_AUTOMATION_IDENT]));
+						if ((char)strlen(&gl_request[REQ_PROGRAM_REQUEST_IDENT])>(char)length)length=strlen(&gl_request[REQ_PROGRAM_REQUEST_IDENT]);
+						if (!strncmp(&(gl_automation[automationCounter][NEW_AUTOMATION_IDENT]), &gl_request[REQ_PROGRAM_REQUEST_IDENT],length)) {
+							gl_request[REQ_PROGRAM_REQUEST_AUTOMATION_NUMBER]=automationCounter;
+							automationFound=TRUE;
+		
+						}
+					}
+					if (automationFound==FALSE) {
+						gl_parserErrorCode = BAD_AUT_IDENT;
+						mySprintf((char *)gl_errorInfo,"%s",&gl_request[REQ_PROGRAM_REQUEST_IDENT]);
+						return(FALSE);	
+					}
+					else {
 						gl_mutexLowIsr=1;gl_nexAvailableAutomation--;gl_mutexLowIsr=0;
 						if ((char)gl_request[REQ_PROGRAM_REQUEST_AUTOMATION_NUMBER]==(char)gl_nexAvailableAutomation) {
 							setAutomationToEEPROM();
@@ -2204,11 +2225,6 @@ char manageRequest (char sendPrompt) {
 							if ((char)sendPrompt==(char)TRUE) prompt((char *)gl_message);	
 							return(TRUE);
 						}
-					}
-					else {
-						mySprintf((char *)gl_errorInfo,"%d",(int)gl_request[REQ_PROGRAM_REQUEST_AUTOMATION_NUMBER]);								
-						gl_parserErrorCode=BADAUTOMATIONNUMBER;
-						return(FALSE);
 					}
 				}
 
