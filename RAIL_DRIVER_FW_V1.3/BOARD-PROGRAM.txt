@@ -643,8 +643,8 @@ PROG 1 AUT D6 AUTOFF BOARD 0 TRACK 3 STA ONTRACK ACT LPO 5 1
 // On eteint la led de présence train à crémaillère en zone cachée
 PROG 1 AUT D7 AUTOFF BOARD 2 GPIO 0 5 ACT LPO 5 0
 
-// On désactive l'allumge de la led de présence train à crémaillère en zone cachée
-PROG 1 AUT D8 AUTOFF BOARD 2 GPIO 0 5 ACT AUTOFF D7
+// On désactive l'allumage de la led de présence train à crémaillère en zone cachée
+PROG 1 AUT D8 AUTOFF BOARD 2 GPIO 0 5 ACT AUTOFF D6
 
 ///////////////////////////////////////////////////////////////////////
 // CARTE 2 pour la voie 0 du tramway et les 2 voies temporaire Faller AMS

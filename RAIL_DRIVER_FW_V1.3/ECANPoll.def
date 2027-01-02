@@ -19,27 +19,38 @@
 // Mode to leave ECAN after ECANInit. 
 // Possible values are ECAN_INIT_NORMAL, ECAN_INIT_CONFIGURATION, ECAN_INIT_LOOPBACK, ECAN_INIT_DISABLE
 #define ECAN_INIT_MODE ECAN_INIT_NORMAL
-//
+
+// CAN 1Mbit/s
+#define ECAN_SJW_VAL       2
+#define ECAN_BRP_VAL       1
+#define ECAN_PHSEG1_VAL    6
+#define ECAN_PHSEG2_VAL    4
+#define ECAN_PROPSEG_VAL   5
+
+#define ECAN_PHSEG2_MODE_VAL ECAN_PHSEG2_MODE_PROGRAMMABLE
+#define ECAN_BUS_SAMPLE_MODE_VAL ECAN_BUS_SAMPLE_MODE_ONCE
+
+// CAN 500bit/s
 // SJW value - Value must be between 1-4 inclusive.
-#define ECAN_SJW_VAL 1
+//#define ECAN_SJW_VAL 1
 //
 // BRP value - Value must be between 1-64 inclusive.
-#define ECAN_BRP_VAL 4
+//#define ECAN_BRP_VAL 4
 //
 // PHSEG1 value - Value must be between 1-8 inclusive.
-#define ECAN_PHSEG1_VAL 3
+//#define ECAN_PHSEG1_VAL 3
 //
 // PHSEG2 value - Value must be between 1-8 inclusive.
-#define ECAN_PHSEG2_VAL 3
+//#define ECAN_PHSEG2_VAL 3
 //
 // PROPSEG value - Value must be between 1-8 inclusive.
-#define ECAN_PROPSEG_VAL 1
+//#define ECAN_PROPSEG_VAL 1
 //
 // Use freely progrmable PHSEG2 or calculated value.
-#define ECAN_PHSEG2_MODE_VAL ECAN_PHSEG2_MODE_PROGRAMMABLE
+//#define ECAN_PHSEG2_MODE_VAL ECAN_PHSEG2_MODE_PROGRAMMABLE
 //
 // Bus Sample Mode
-#define ECAN_BUS_SAMPLE_MODE_VAL ECAN_BUS_SAMPLE_MODE_THRICE
+//#define ECAN_BUS_SAMPLE_MODE_VAL ECAN_BUS_SAMPLE_MODE_THRICE
 //
 // Wakeup Mode
 #define ECAN_WAKEUP_MODE_VAL ECAN_WAKEUP_MODE_ENABLE

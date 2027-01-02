@@ -3261,7 +3261,6 @@ void setDcc(char address, char command) {
 	 char i;			
 	 char bitNumber; 	
 	 char control; 		
-
 	control=address ^ command; // Control
 	bitNumber=0;
 
@@ -3297,7 +3296,8 @@ void setDcc(char address, char command) {
 /* ==============================================================================
  * Function: setPort
  * Returns: void = no return.
- * Description: Updates microcontroller output latches (A..D) from current state
+ * 
+Description: Updates microcontroller output latches (A..D) from current state
  * variables; handles stopAll.
  * ============================================================================== */
 void setPort(void){
@@ -3371,8 +3371,7 @@ void high_isr(void){
 
 	dataBuffered=FALSE;
 
-	if(PIR3bits.RXB0IF ||PIR3bits.RXB1IF) {
-		while(ECANReceiveMessage((unsigned long *)&id,(BYTE *)&gl_data[0], (BYTE *) &dataLen,(ECAN_RX_MSG_FLAGS *) &flags));
+	if((PIR3bits.RXB0IF ||PIR3bits.RXB1IF) && (ECANReceiveMessage((unsigned long *)&id,(BYTE *)&gl_data[0], (BYTE *) &dataLen,(ECAN_RX_MSG_FLAGS *) &flags))) {
 
    	   // BOARD SYNC
         if (id == SYNC_ID) {
