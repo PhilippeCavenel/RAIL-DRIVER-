@@ -17,7 +17,7 @@ InnoMakerMainWindow::InnoMakerMainWindow(QWidget *parent)
     , ui(new Ui::InnoMakerMainWindow)
 {
     ui->setupUi(this);
-    this->ui->comboBox_baudrate->setCurrentIndex(12);
+    this->ui->comboBox_baudrate->setCurrentIndex(15);
     can = new InnoMakerUsb2CanLib::innomaker_can();
     usbCanLib = new InnoMakerUsb2CanLib();
     usbCanLib->setup();
